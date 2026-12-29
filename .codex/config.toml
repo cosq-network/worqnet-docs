@@ -1,8 +1,8 @@
-default_permissions = "no_markdown"
+default_permissions = "no_markdown_or_pdf"
 
-[permissions.no_markdown]
-description = "Workspace access without .md files"
+[permissions.no_markdown_or_pdf]
+description = "Workspace access without .md and .pdf files"
 extends = ":workspace"
 
-[permissions.no_markdown.filesystem]
-":workspace_roots" = { "*.md" = "deny", "**/*.md" = "deny" }
+[permissions.no_markdown_or_pdf.filesystem]
+":workspace_roots" = { "*.md" = "deny", "**/*.md" = "deny", "*.pdf" = "deny", "**/*.pdf" = "deny" }
