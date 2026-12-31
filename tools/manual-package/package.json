@@ -1,0 +1,17 @@
+{
+  "name": "worqnet-manual-package",
+  "private": true,
+  "type": "module",
+  "description": "Builds user-manual/ into the versioned package the WorqNET app ships.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "markdown-it": "15.3.0",
+    "sharp": "0.35.6"
+  }
+}

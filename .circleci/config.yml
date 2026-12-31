@@ -1,0 +1,94 @@
+version: 2.1
+
+# Checks the user manual on every push, and publishes it for the WorqNET app when a version is tagged.
+#
+#   git tag v1.4.0 && git push origin v1.4.0   ->   worqnet/worqnet-docs:1.4.0 on Docker Hub
+#
+# Publishing needs DOCKERHUB_USERNAME and DOCKERHUB_TOKEN in the CircleCI project's environment variables.
+# The worqnet/worqnet-docs repository must already exist on Docker Hub.
+# A published version is never replaced: to change the manual, tag the next version.
+
+executors:
+  vm:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: medium
+
+jobs:
+  package:
+    docker:
+      - image: cimg/node:22.12
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - manual-npm-{{ checksum "tools/manual-package/package-lock.json" }}
+      - run:
+          name: Install
+          working_directory: tools/manual-package
+          command: npm ci --no-audit --no-fund
+      - save_cache:
+          key: manual-npm-{{ checksum "tools/manual-package/package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Test the package builder
+          working_directory: tools/manual-package
+          command: npm test
+      - run:
+          name: Check and build the manual
+          working_directory: tools/manual-package
+          command: |
+            VERSION="${CIRCLE_TAG#v}"
+            npm run build -- --version "${VERSION:-0.0.0-dev}" --commit "$CIRCLE_SHA1"
+      - store_artifacts:
+          path: tools/manual-package/dist
+          destination: manual
+      - persist_to_workspace:
+          root: tools/manual-package
+          paths:
+            - dist
+            - Dockerfile
+
+  publish:
+    executor: vm
+    steps:
+      - attach_workspace:
+          at: /tmp/package
+      - run:
+          name: Publish to Docker Hub
+          command: |
+            set -euo pipefail
+            VERSION="${CIRCLE_TAG#v}"
+            IMAGE="worqnet/worqnet-docs:${VERSION}"
+            echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+            # Only a clear "not there" may continue; a network or sign-in error must not look like a free version.
+            if FOUND="$(docker manifest inspect "$IMAGE" 2>&1)"; then
+              echo "$IMAGE is already published. Tag the next version instead." >&2
+              exit 1
+            elif ! echo "$FOUND" | grep -qiE 'no such manifest|manifest unknown'; then
+              echo "Could not check whether $IMAGE exists: $FOUND" >&2
+              exit 1
+            fi
+
+            docker build -f /tmp/package/Dockerfile \
+              --build-arg VERSION="$VERSION" --build-arg GIT_SHA="$CIRCLE_SHA1" \
+              -t "$IMAGE" /tmp/package/dist
+            docker push "$IMAGE"
+
+workflows:
+  manual:
+    jobs:
+      - package:
+          filters:
+            tags:
+              only: /^v\d+\.\d+\.\d+$/
+      - publish:
+          requires:
+            - package
+          filters:
+            branches:
+              ignore: /.*/
+            tags:
+              only: /^v\d+\.\d+\.\d+$/
