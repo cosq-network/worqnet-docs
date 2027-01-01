@@ -47,4 +47,4 @@ The leave type of a policy cannot be changed. The number of days given per year 
 
 - **Save** saves the changes and returns to the leave policies list.
 - **Cancel** returns to the leave policies list without saving.
-- To stop a policy from applying to staff, remove its assignment on the Policy Assignments tab.
+- To stop a policy from applying to staff, remove its assignment on the Policy Assignments tab. If a leave type has no assignment left, its default policy is used.

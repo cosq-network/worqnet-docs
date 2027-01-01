@@ -16,6 +16,6 @@ View and manage the teams of the organization.
 
 - **Add Team** opens the form to create a team.
 - **View Details** opens the team.
-- **Send Mail** (envelope) opens the Send Mail box with the members of that team added.
+- **Send Mail** (envelope) opens the Send Mail page with the members of that team added.
 - **Manage Members** (people with a plus) lets you add or remove team members.
 - **Delete Team** (bin) deletes the team after you confirm. This cannot be undone.

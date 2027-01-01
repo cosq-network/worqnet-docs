@@ -16,5 +16,5 @@ View and manage the departments of the organization.
 
 - **Add Department** opens the form to create a department.
 - **View Details** opens the department.
-- **Send Mail** (envelope) opens the Send Mail box with the staff of that department added.
+- **Send Mail** (envelope) opens the Send Mail page with the staff of that department added.
 - **Delete Department** (bin) deletes the department after you confirm. This cannot be undone.

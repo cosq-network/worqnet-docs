@@ -23,5 +23,5 @@ The list shows 12 staff members at a time.
 - **Add Staff** lets you choose organization users and add them to the staff list.
 - **View Profile** opens the staff profile.
 - **Remove from Staff** (bin) takes the person off the staff list. They can still sign in. This can be undone within 1 year.
-- **Mail all staff** opens the Send Mail box with all staff added. To mail only some of them, tick their boxes and click Send Mail.
+- **Mail all staff** opens the Send Mail page with all staff added. To mail only some of them, tick their boxes and click Send Mail.
 - **Clear filters** appears when a search or filter is in use, and resets the list.
